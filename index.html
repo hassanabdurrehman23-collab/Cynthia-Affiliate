@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Affiliate Portal — Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --surface: #ffffff;
+    --border: #e6e8ee;
+    --text: #1b1f2a;
+    --muted: #6b7280;
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: #eef2ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Test-mode banner */
+  .test-banner {
+    background: #fef3c7;
+    color: #92400e;
+    text-align: center;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid #fde68a;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand-mark {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .test-switcher {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .test-switcher select {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: white; font-weight: 600; font-size: 13px;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 32px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .page-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .page-head h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-left: 8px;
+  }
+  .tier-badge.pro { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; }
+  .tier-badge.sub { background: #f3f4f6; color: #374151; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Hero: share link */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    border: none;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; right: -60px; top: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+  }
+  .hero h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; opacity: .9; }
+  .hero .code-display {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 6px 0 18px;
+    letter-spacing: .02em;
+  }
+  .link-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 10px;
+    padding: 4px;
+    max-width: 720px;
+    position: relative;
+    z-index: 2;
+  }
+  .link-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+  }
+  .link-row input::selection { background: rgba(255,255,255,.3); }
+  .copy-btn {
+    background: white;
+    color: var(--accent);
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+    transition: transform .1s ease;
+  }
+  .copy-btn:hover { transform: translateY(-1px); }
+  .copy-btn.copied { background: var(--success); color: white; }
+
+  .share-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .share-btn {
+    background: rgba(255,255,255,.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-btn:hover { background: rgba(255,255,255,.22); }
+
+  /* KPIs */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .kpi-label { color: var(--muted); font-size: 13px; }
+  .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.01em; }
+  .kpi-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 600; }
+  .kpi-delta.up { color: var(--success); }
+  .kpi-delta.flat { color: var(--muted); }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-head .filter {
+    font-size: 12px; color: var(--muted);
+    padding: 4px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .chart-wrap { position: relative; height: 260px; }
+
+  /* Referrals table */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  tbody tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag.success { background: #ecfdf5; color: var(--success); }
+  .tag.warning { background: #fffbeb; color: var(--warning); }
+  .tag.muted { background: #f3f4f6; color: var(--muted); }
+
+  /* Rewards / Resources lists */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .resource-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .resource-item:hover { background: var(--bg); }
+  .resource-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid; place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .resource-meta { flex: 1; min-width: 0; }
+  .resource-title { font-weight: 600; font-size: 13px; }
+  .resource-sub { color: var(--muted); font-size: 12px; }
+
+  .empty {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--text);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all .25s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .container { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="test-banner">⚡ TEST MODE — Showing demo data for preview. Real affiliate data will populate from GHL once webhooks are wired.</div>
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span>Affiliate Portal</span>
+    </div>
+    <div class="header-right">
+      <div class="test-switcher">
+        <span>View as:</span>
+        <select id="affiliateSelect">
+          <option value="sarah">Sarah Chen (Pro)</option>
+          <option value="marcus">Marcus Reed (Sub)</option>
+          <option value="priya">Priya Shah (Pro · Top)</option>
+        </select>
+      </div>
+      <div class="avatar" id="headerAvatar">SC</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Greeting -->
+    <div class="page-head">
+      <div>
+        <h1>
+          <span id="greetingName">Welcome, Sarah</span>
+          <span class="tier-badge" id="tierBadge">Pro</span>
+        </h1>
+        <p id="greetingSub">Here's how your referrals are performing this month.</p>
+      </div>
+    </div>
+
+    <!-- Share Hero -->
+    <div class="card hero">
+      <h2>Your unique referral link</h2>
+      <div class="code-display">Code: <span id="affCode">SARAH-CHEN-PRO</span></div>
+      <div class="link-row">
+        <input id="refLink" type="text" readonly value="https://cynthia.app/book?ref=SARAH-CHEN-PRO" />
+        <button class="copy-btn" id="copyBtn">Copy link</button>
+      </div>
+      <div class="share-row">
+        <a class="share-btn" href="#" data-share="sms">📱 Text</a>
+        <a class="share-btn" href="#" data-share="email">✉️ Email</a>
+        <a class="share-btn" href="#" data-share="whatsapp">💬 WhatsApp</a>
+        <a class="share-btn" href="#" data-share="x">𝕏 Post</a>
+        <a class="share-btn" href="#" data-share="qr">📱 QR Code</a>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total Referrals</div>
+        <div class="kpi-value" id="kpiTotal">12</div>
+        <span class="kpi-delta up">▲ 3 this month</span>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Booked</div>
+        <div class="kpi-value" id="kpiBooked">8</div>
+        <span class="kpi-delta up">▲ 67% conversion</span>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pending</div>
+        <div class="kpi-value" id="kpiPending">3</div>
+        <span class="kpi-delta flat">awaiting first call</span>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Rewards Earned</div>
+        <div class="kpi-value" id="kpiRewards">$640</div>
+        <span class="kpi-delta up">▲ $160 this month</span>
+      </div>
+    </section>
+
+    <!-- Chart + Recent Referrals -->
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>Referrals over time</h3>
+          <span class="filter">Last 6 months</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="referralsChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Marketing resources</h3>
+          <span class="filter">For Pro affiliates</span>
+        </div>
+        <div class="list">
+          <div class="resource-item">
+            <div class="resource-icon">📄</div>
+            <div class="resource-meta">
+              <div class="resource-title">Welcome Email Template</div>
+              <div class="resource-sub">Pre-written intro to send your network</div>
+            </div>
+          </div>
+          <div class="resource-item">
+            <div class="resource-icon">🖼️</div>
+            <div class="resource-meta">
+              <div class="resource-title">Social Media Graphics</div>
+              <div class="resource-sub">5 ready-to-post images</div>
+            </div>
+          </div>
+          <div class="resource-item">
+            <div class="resource-icon">📝</div>
+            <div class="resource-meta">
+              <div class="resource-title">Pitch Script</div>
+              <div class="resource-sub">2-min talking points</div>
+            </div>
+          </div>
+          <div class="resource-item">
+            <div class="resource-icon">🎥</div>
+            <div class="resource-meta">
+              <div class="resource-title">Demo Video</div>
+              <div class="resource-sub">Share with prospects</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Referrals table -->
+    <section class="card">
+      <div class="card-head">
+        <h3>Your referrals</h3>
+        <span class="filter">All time</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Referred</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Reward</th>
+          </tr>
+        </thead>
+        <tbody id="referralRows"></tbody>
+      </table>
+    </section>
+
+    <!-- Rewards section -->
+    <section class="card">
+      <div class="card-head">
+        <h3>Rewards & payouts</h3>
+        <span class="filter">Pro tier · $80 per booked referral</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Booked Referrals</th>
+            <th>Earned</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="payoutRows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Link copied to clipboard</div>
+
+<script>
+  // ---- Test affiliate fixtures ----
+  const AFFILIATES = {
+    sarah: {
+      name: 'Sarah Chen',
+      first: 'Sarah',
+      initials: 'SC',
+      avatarColor: 'linear-gradient(135deg, #fb7185, #f59e0b)',
+      tier: 'Pro',
+      code: 'SARAH-CHEN-PRO',
+      perReferral: 80,
+      kpis: { total: 12, booked: 8, pending: 3, rewards: '$640' },
+      kpiDeltas: { total: '▲ 3 this month', booked: '▲ 67% conversion', pending: 'awaiting first call', rewards: '▲ $160 this month' },
+      chart: [0, 1, 2, 3, 4, 3],
+      referrals: [
+        { name: 'Jordan M.', date: 'May 2, 2026', status: 'booked', reward: '$80' },
+        { name: 'Ali K.', date: 'May 1, 2026', status: 'pending', reward: '—' },
+        { name: 'Tessa R.', date: 'Apr 28, 2026', status: 'booked', reward: '$80' },
+        { name: 'Dani O.', date: 'Apr 22, 2026', status: 'booked', reward: '$80' },
+        { name: 'Sam L.', date: 'Apr 15, 2026', status: 'no-show', reward: '—' },
+        { name: 'Quinn B.', date: 'Apr 10, 2026', status: 'booked', reward: '$80' },
+      ],
+      payouts: [
+        { period: 'May 2026', booked: 2, earned: '$160', status: 'pending' },
+        { period: 'April 2026', booked: 3, earned: '$240', status: 'paid' },
+        { period: 'March 2026', booked: 3, earned: '$240', status: 'paid' },
+      ],
+    },
+    marcus: {
+      name: 'Marcus Reed',
+      first: 'Marcus',
+      initials: 'MR',
+      avatarColor: 'linear-gradient(135deg, #06b6d4, #4f46e5)',
+      tier: 'Sub',
+      code: 'MARCUS-REED-SUB',
+      perReferral: 40,
+      kpis: { total: 3, booked: 1, pending: 2, rewards: '$40' },
+      kpiDeltas: { total: '▲ 1 this month', booked: '▲ first one!', pending: 'awaiting first call', rewards: '▲ $40 this month' },
+      chart: [0, 0, 0, 1, 1, 1],
+      referrals: [
+        { name: 'Lina P.', date: 'May 3, 2026', status: 'pending', reward: '—' },
+        { name: 'Ben K.', date: 'Apr 30, 2026', status: 'pending', reward: '—' },
+        { name: 'Casey W.', date: 'Apr 18, 2026', status: 'booked', reward: '$40' },
+      ],
+      payouts: [
+        { period: 'May 2026', booked: 0, earned: '$0', status: 'pending' },
+        { period: 'April 2026', booked: 1, earned: '$40', status: 'paid' },
+      ],
+    },
+    priya: {
+      name: 'Priya Shah',
+      first: 'Priya',
+      initials: 'PS',
+      avatarColor: 'linear-gradient(135deg, #7c3aed, #ec4899)',
+      tier: 'Pro',
+      code: 'PRIYA-SHAH-PRO',
+      perReferral: 80,
+      kpis: { total: 24, booked: 18, pending: 4, rewards: '$1,440' },
+      kpiDeltas: { total: '▲ 6 this month', booked: '▲ 75% conversion', pending: '4 active', rewards: '▲ $480 this month' },
+      chart: [2, 3, 4, 5, 6, 4],
+      referrals: [
+        { name: 'Diego A.', date: 'May 4, 2026', status: 'booked', reward: '$80' },
+        { name: 'Mira H.', date: 'May 4, 2026', status: 'booked', reward: '$80' },
+        { name: 'Owen S.', date: 'May 2, 2026', status: 'pending', reward: '—' },
+        { name: 'Iris T.', date: 'May 1, 2026', status: 'booked', reward: '$80' },
+        { name: 'Hugo M.', date: 'Apr 27, 2026', status: 'booked', reward: '$80' },
+        { name: 'Jade L.', date: 'Apr 23, 2026', status: 'pending', reward: '—' },
+        { name: 'Rafa C.', date: 'Apr 19, 2026', status: 'booked', reward: '$80' },
+        { name: 'Nina V.', date: 'Apr 14, 2026', status: 'no-show', reward: '—' },
+      ],
+      payouts: [
+        { period: 'May 2026', booked: 4, earned: '$320', status: 'pending' },
+        { period: 'April 2026', booked: 6, earned: '$480', status: 'paid' },
+        { period: 'March 2026', booked: 5, earned: '$400', status: 'paid' },
+        { period: 'February 2026', booked: 3, earned: '$240', status: 'paid' },
+      ],
+    },
+  };
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  let chart = null;
+
+  function statusTag(s) {
+    if (s === 'booked') return '<span class="tag success">Booked</span>';
+    if (s === 'pending') return '<span class="tag warning">Pending</span>';
+    if (s === 'no-show') return '<span class="tag muted">No-show</span>';
+    if (s === 'paid') return '<span class="tag success">Paid</span>';
+    return `<span class="tag muted">${s}</span>`;
+  }
+
+  function render(key) {
+    const a = AFFILIATES[key];
+
+    // Header & greeting
+    document.getElementById('greetingName').textContent = `Welcome, ${a.first}`;
+    document.getElementById('tierBadge').textContent = a.tier;
+    document.getElementById('tierBadge').className = `tier-badge ${a.tier.toLowerCase()}`;
+    document.getElementById('headerAvatar').textContent = a.initials;
+    document.getElementById('headerAvatar').style.background = a.avatarColor;
+
+    // Code + link
+    document.getElementById('affCode').textContent = a.code;
+    document.getElementById('refLink').value = `https://cynthia.app/book?ref=${a.code}`;
+
+    // KPIs
+    document.getElementById('kpiTotal').textContent = a.kpis.total;
+    document.getElementById('kpiBooked').textContent = a.kpis.booked;
+    document.getElementById('kpiPending').textContent = a.kpis.pending;
+    document.getElementById('kpiRewards').textContent = a.kpis.rewards;
+
+    // Referrals table
+    const refRows = a.referrals.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td>${r.date}</td>
+        <td>${statusTag(r.status)}</td>
+        <td>${r.reward}</td>
+      </tr>
+    `).join('');
+    document.getElementById('referralRows').innerHTML = refRows ||
+      `<tr><td colspan="4"><div class="empty"><div class="empty-icon">🚀</div>No referrals yet — share your link to get started!</div></td></tr>`;
+
+    // Payouts
+    const payRows = a.payouts.map(p => `
+      <tr>
+        <td>${p.period}</td>
+        <td>${p.booked}</td>
+        <td>${p.earned}</td>
+        <td>${statusTag(p.status)}</td>
+      </tr>
+    `).join('');
+    document.getElementById('payoutRows').innerHTML = payRows;
+
+    // Chart
+    const ctx = document.getElementById('referralsChart').getContext('2d');
+    if (chart) chart.destroy();
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, 'rgba(79, 70, 229, 0.30)');
+    grad.addColorStop(1, 'rgba(79, 70, 229, 0)');
+
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'],
+        datasets: [{
+          label: 'Referrals',
+          data: a.chart,
+          borderColor: accent,
+          backgroundColor: grad,
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: accent,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#eef0f4' }, ticks: { stepSize: 1 } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  document.getElementById('affiliateSelect').addEventListener('change', (e) => render(e.target.value));
+
+  // Copy link
+  const copyBtn = document.getElementById('copyBtn');
+  const refLink = document.getElementById('refLink');
+  const toast = document.getElementById('toast');
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  copyBtn.addEventListener('click', async () => {
+    refLink.select();
+    try {
+      await navigator.clipboard.writeText(refLink.value);
+      copyBtn.textContent = '✓ Copied';
+      copyBtn.classList.add('copied');
+      showToast('Link copied to clipboard');
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy link';
+        copyBtn.classList.remove('copied');
+      }, 1800);
+    } catch {
+      showToast('Press ⌘+C to copy');
+    }
+  });
+
+  // Share buttons (demo — open a generic share intent)
+  document.querySelectorAll('[data-share]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const kind = btn.dataset.share;
+      const link = encodeURIComponent(refLink.value);
+      const msg = encodeURIComponent(`Hey! I've been working with Cynthia and thought you'd love it. Use my link to book a free intro call: ${refLink.value}`);
+      const urls = {
+        sms: `sms:?body=${msg}`,
+        email: `mailto:?subject=${encodeURIComponent('Thought you should meet Cynthia')}&body=${msg}`,
+        whatsapp: `https://wa.me/?text=${msg}`,
+        x: `https://twitter.com/intent/tweet?text=${msg}`,
+        qr: '#qr-modal'
+      };
+      if (kind === 'qr') {
+        showToast('QR code modal would open here');
+        return;
+      }
+      window.open(urls[kind], '_blank');
+    });
+  });
+
+  // Initial render
+  render('sarah');
+</script>
+</body>
+</html>
